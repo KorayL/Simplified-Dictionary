@@ -9,12 +9,32 @@ if sys.platform.startswith("win"):
     from ctypes import windll
     windll.shcore.SetProcessDpiAwareness(1)
 
+DEFAULT_FONT_SIZE = 12
+current_font_size = DEFAULT_FONT_SIZE
+
 class text(Text):
     def replace_text(self, replace):
-        self.configure(state="normal", font="Calibri")
+        self.configure(state="normal", font=("Calibri", current_font_size))
         output.delete("1.0", END)
         output.insert(INSERT, replace)
         output.configure(state="disabled")
+
+def handle_ctrl_keystroke(event):
+    global current_font_size
+
+    if event.keysym in ("plus", "equal", "KP_Add"):
+        current_font_size = min(current_font_size + 1, 32)
+    elif event.keysym in ("minus", "KP_Subtract"):
+        current_font_size = max(current_font_size - 1, 8)
+    elif event.keysym == "0":
+        current_font_size = DEFAULT_FONT_SIZE
+    elif event.keysym in ("q", "w"):
+        window.quit()
+    else:
+        return
+
+    output.configure(font=("Calibri", current_font_size))
+    return "break"
 
 def main(event):
     global h
@@ -69,5 +89,7 @@ h = 2
 output = text(bg="#3b3b3b", height=h, width=120)
 output.configure(state="disabled")
 output.pack(pady=20)
+
+window.bind_all("<Control-KeyPress>", handle_ctrl_keystroke)
 
 window.mainloop()
